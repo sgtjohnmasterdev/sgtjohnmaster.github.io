@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jonathan Kuczowicz (Sgtjohnmaster) — Developer, 3D Artist &amp; Network Specialist</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: #0f172a;
+      --surface-elevated: #1e293b;
+      --border: #334155;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-secondary: #818cf8;
+      --usmc-gold: #d9a870;
+      --cisco-cyan: #06b6d4;
+      --success: #34d399;
+      --shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top right, #0f1c38 0%, var(--bg) 48%);
+      color: var(--text);
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    /* Top Sticky Navigation & Burger Button */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(7, 11, 20, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0.85rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      text-decoration: none;
+      color: #f8fafc;
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: 0.02em;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .search-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.42rem 0.75rem;
+      color: var(--text);
+      font-size: 0.88rem;
+      width: 210px;
+      transition: border-color 0.2s, width 0.2s;
+    }
+
+    .search-box:focus {
+      outline: none;
+      border-color: var(--accent);
+      width: 250px;
+    }
+
+    @media (max-width: 600px) {
+      .search-box {
+        width: 135px;
+      }
+      .search-box:focus {
+        width: 165px;
+      }
+    }
+
+    .burger-btn {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 5px;
+      width: 42px;
+      height: 42px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .burger-btn:hover {
+      background: var(--surface-elevated);
+      border-color: var(--accent);
+    }
+
+    .burger-btn span {
+      display: block;
+      width: 20px;
+      height: 2px;
+      background: #f8fafc;
+      border-radius: 2px;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+
+    .burger-btn.active span:nth-child(1) {
+      transform: translateY(7px) rotate(45deg);
+    }
+    .burger-btn.active span:nth-child(2) {
+      opacity: 0;
+    }
+    .burger-btn.active span:nth-child(3) {
+      transform: translateY(-7px) rotate(-45deg);
+    }
+
+    /* Slide-Out Burger Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      z-index: 1090;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .burger-drawer {
+      position: fixed;
+      top: 0;
+      right: -340px;
+      width: 320px;
+      max-width: 86vw;
+      height: 100vh;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      z-index: 1100;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: right 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: var(--shadow);
+      overflow-y: auto;
+    }
+
+    .burger-drawer.open {
+      right: 0;
+    }
+
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.85rem;
+      margin-bottom: 1rem;
+    }
+
+    .drawer-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+    }
+
+    .close-drawer {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 0.2rem 0.55rem;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    .drawer-group-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 1rem 0 0.45rem;
+      font-weight: 700;
+    }
+
+    .drawer-nav {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .drawer-nav a,
+    .drawer-filter-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      text-align: left;
+      padding: 0.6rem 0.8rem;
+      border-radius: 8px;
+      text-decoration: none;
+      color: var(--text);
+      background: transparent;
+      border: 1px solid transparent;
+      font-size: 0.93rem;
+      cursor: pointer;
+      transition: background 0.18s, border-color 0.18s;
+    }
+
+    .drawer-nav a:hover,
+    .drawer-filter-btn:hover,
+    .drawer-filter-btn.active {
+      background: var(--surface-elevated);
+      border-color: var(--border);
+      color: #f8fafc;
+    }
+
+    .tag-pill {
+      font-size: 0.72rem;
+      padding: 0.12rem 0.45rem;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+    }
+
+    /* Hero Banner */
+    .hero {
+      padding: 3.5rem 1.5rem 2.5rem;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.75) 0%, rgba(7, 11, 20, 0.4) 100%);
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      margin-bottom: 1rem;
+    }
+
+    .pill {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.28rem 0.72rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .pill.cisco {
+      border-color: rgba(6, 182, 212, 0.45);
+      color: var(--cisco-cyan);
+    }
+
+    .pill.usmc {
+      border-color: rgba(217, 168, 112, 0.45);
+      color: var(--usmc-gold);
+    }
+
+    .hero h1 {
+      margin: 0 0 0.65rem;
+      font-size: clamp(2rem, 4vw, 3rem);
+      line-height: 1.18;
+      color: #f8fafc;
+    }
+
+    .hero p {
+      max-width: 780px;
+      margin: 0 0 1.5rem;
+      color: var(--muted);
+      font-size: 1.08rem;
+    }
+
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.65rem 1.15rem;
+      border-radius: 9px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: #f8fafc;
+      transition: transform 0.15s, border-color 0.2s, background 0.2s;
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+      background: var(--surface-elevated);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      border-color: #38bdf8;
+    }
+
+    /* Main Grid */
+    .layout {
+      padding: 2.25rem 1.5rem 4rem;
+      display: grid;
+      grid-template-columns: 1fr 330px;
+      gap: 2rem;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        order: -1;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.65rem 1.85rem;
+      margin-bottom: 1.75rem;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.24);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .card.hidden-by-filter {
+      display: none;
+    }
+
+    .section-kicker {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+      display: block;
+    }
+
+    .card h2 {
+      margin: 0 0 0.85rem;
+      font-size: 1.42rem;
+      color: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.55rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .bookmark-btn {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 7px;
+      padding: 0.28rem 0.6rem;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .bookmark-btn.saved {
+      color: var(--usmc-gold);
+      border-color: var(--usmc-gold);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .subcard {
+      background: rgba(30, 41, 59, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.15rem;
+    }
+
+    .subcard h3 {
+      margin: 0 0 0.4rem;
+      font-size: 1.03rem;
+      color: #f8fafc;
+    }
+
+    .subcard p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: #cbd5e1;
+    }
+
+    ul.clean-list {
+      padding-left: 1.2rem;
+      margin: 0.6rem 0 0;
+    }
+
+    ul.clean-list li {
+      margin-bottom: 0.55rem;
+    }
+
+    code {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      padding: 0.1rem 0.4rem;
+      border-radius: 5px;
+      font-size: 0.88em;
+      color: #7dd3fc;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 0.85rem;
+      font-size: 0.93rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 0.75rem 0.85rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--surface-elevated);
+      color: #f8fafc;
+      font-weight: 600;
+    }
+
+    /* Sidebar Infobox & Backend Status */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      position: sticky;
+      top: 4.8rem;
+    }
+
+    .infobox {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .infobox-header {
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      padding: 1.1rem;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .infobox-header h3 {
+      margin: 0;
+      color: #f8fafc;
+      font-size: 1.12rem;
+    }
+
+    .infobox-header span {
+      font-size: 0.82rem;
+      color: var(--accent);
+    }
+
+    .infobox dl {
+      margin: 0;
+      padding: 1rem 1.15rem;
+      display: grid;
+      grid-template-columns: 96px 1fr;
+      gap: 0.65rem 0.75rem;
+      font-size: 0.9rem;
+    }
+
+    .infobox dt {
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .infobox dd {
+      margin: 0;
+      color: var(--text);
+    }
+
+    .infobox a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .infobox a:hover {
+      text-decoration: underline;
+    }
+
+    /* Interactive Backend / Guestbook & API Telemetry Widget */
+    .backend-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem;
+    }
+
+    .status-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 0.85rem;
+      padding-bottom: 0.6rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .status-online {
+      color: var(--success);
+      font-weight: 600;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.55rem 0.7rem;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.88rem;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .feed-list {
+      margin-top: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .feed-item {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.6rem 0.75rem;
+      font-size: 0.84rem;
+    }
+
+    .feed-meta {
+      display: flex;
+      justify-content: space-between;
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 0.78rem;
+      margin-bottom: 0.2rem;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem 1.5rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sticky Header with Search & Burger Menu -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#top" class="brand">
+        <span class="brand-dot"></span>
+        <span>Sgtjohnmaster<span style="color: var(--accent);">.dev</span></span>
+      </a>
+
+      <div class="topbar-actions">
+        <input
+          type="search"
+          id="siteSearch"
+          class="search-box"
+          placeholder="Search projects, Cisco, Unity..."
+          aria-label="Search site sections"
+        />
+        <button class="burger-btn" id="burgerBtn" aria-label="Open category menu" aria-expanded="false">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Slide-out Burger Menu Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="burger-drawer" id="burgerDrawer" aria-label="Site Categories and Navigation">
+    <div>
+      <div class="drawer-header">
+        <span class="drawer-title">Menu &amp; Categories</span>
+        <button class="close-drawer" id="closeDrawer" aria-label="Close menu">&times;</button>
+      </div>
+
+      <div class="drawer-group-label">Filter by Category</div>
+      <ul class="drawer-nav">
+        <li><button class="drawer-filter-btn active" data-filter="all">All Categories <span class="tag-pill">6</span></button></li>
+        <li><button class="drawer-filter-btn" data-filter="bio">About &amp; Biography <span class="tag-pill">Bio</span></button></li>
+        <li><button class="drawer-filter-btn" data-filter="networking">Cisco &amp; IT Infrastructure <span class="tag-pill">Net</span></button></li>
+        <li><button class="drawer-filter-btn" data-filter="devildog">Project Devil Dog (USMC) <span class="tag-pill">3D</span></button></li>
+        <li><button class="drawer-filter-btn" data-filter="bulletforce">Bullet Force &amp; Tooling <span class="tag-pill">Mod</span></button></li>
+        <li><button class="drawer-filter-btn" data-filter="engines">Unity &amp; Blender Pipeline <span class="tag-pill">Tech</span></button></li>
+      </ul>
+
+      <div class="drawer-group-label">Jump to Section</div>
+      <ul class="drawer-nav">
+        <li><a href="#about" class="drawer-link">01. About Jonathan Kuczowicz</a></li>
+        <li><a href="#cisco" class="drawer-link">02. Cisco Certification &amp; Networking</a></li>
+        <li><a href="#project-devil-dog" class="drawer-link">03. Project Devil Dog (USMC FPS)</a></li>
+        <li><a href="#bullet-force" class="drawer-link">04. Bullet Force &amp; Blayze Games</a></li>
+        <li><a href="#unity-blender" class="drawer-link">05. Unity Engine &amp; Blender Assets</a></li>
+        <li><a href="#api-log" class="drawer-link">06. Interactive Devlog &amp; API</a></li>
+      </ul>
+    </div>
+
+    <div style="border-top: 1px solid var(--border); padding-top: 0.9rem; font-size: 0.8rem; color: var(--muted);">
+      Saved Sections: <strong id="savedCount" style="color: var(--usmc-gold);">0</strong> bookmarked
+    </div>
+  </aside>
+
+  <!-- Hero Section -->
+  <section class="hero" id="top">
+    <div class="container">
+      <div class="hero-badges">
+        <span class="pill">Jonathan Kuczowicz</span>
+        <span class="pill cisco">Cisco Certified Networking</span>
+        <span class="pill usmc">Creator of Project Devil Dog</span>
+        <span class="pill">Unity &amp; Blender Developer</span>
+      </div>
+      <h1>Game Developer, 3D Asset Artist &amp; Network Specialist</h1>
+      <p>
+        Official developer portfolio and creator wiki of <strong>Jonathan Kuczowicz (Sgtjohnmaster)</strong>—combining
+        Cisco-certified networking fundamentals, custom Blender 3D modeling, Unity engine development, and
+        browser-based level editing tools.
+      </p>
+      <div class="hero-cta">
+        <a href="#project-devil-dog" class="btn btn-primary">Explore Project Devil Dog</a>
+        <a href="#cisco" class="btn">Cisco Credentials</a>
+        <a href="https://github.com/Sgtjohnmaster" target="_blank" rel="noopener" class="btn">GitHub Profile</a>
+        <a href="https://www.linkedin.com/in/jonathan-k-7008b034a/" target="_blank" rel="noopener" class="btn">LinkedIn</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content & Sidebar -->
+  <main class="container layout">
+    <div id="sectionsContainer">
+
+      <!-- 01. About Me -->
+      <article class="card" id="about" data-category="bio">
+        <span class="section-kicker">01 &bull; Biography &amp; Background</span>
+        <h2>
+          <span>About Jonathan Kuczowicz (Sgtjohnmaster)</span>
+          <button class="bookmark-btn" data-id="about">&#9734; Save</button>
+        </h2>
+        <p>
+          <strong>Jonathan Kuczowicz</strong>, widely known online as <strong>Sgtjohnmaster</strong>, is an independent game
+          developer, 3D environment/prop artist, technical modder, and certified IT/networking practitioner based in
+          Chicago, Illinois. Known for a hands-on engineering mindset, Jonathan bridges low-level technical systems—such
+          as network infrastructure and JSON scene serialization—with creative game worlds built from scratch.
+        </p>
+        <div class="grid-2">
+          <div class="subcard">
+            <h3>Technical Builder</h3>
+            <p>
+              Designs custom browser-based 3D level editors, interactive FPS aim trainers, and modular UI/HUD pipelines
+              translating HTML prototypes into Unity <code>UXML</code>.
+            </p>
+          </div>
+          <div class="subcard">
+            <h3>3D Artist &amp; Game Creator</h3>
+            <p>
+              Models original weapons, tactical props, and architectural assets in <strong>Blender</strong> for his
+              flagship USMC-inspired tactical shooter, <strong>Project Devil Dog</strong>.
+            </p>
+          </div>
+        </div>
+      </article>
+
+      <!-- 02. Cisco Certification -->
+      <article class="card" id="cisco" data-category="networking">
+        <span class="section-kicker">02 &bull; IT Infrastructure &amp; Credentials</span>
+        <h2>
+          <span>Cisco Certification &amp; Networking Foundation</span>
+          <button class="bookmark-btn" data-id="cisco">&#9734; Save</button>
+        </h2>
+        <p>
+          Alongside software and game engineering, Jonathan holds a <strong>Cisco Certification</strong>, validating
+          practical expertise in enterprise networking, packet routing, switching, IP addressing, and network security
+          fundamentals.
+        </p>
+        <ul class="clean-list">
+          <li>
+            <strong>Core Networking Architecture:</strong> Deep understanding of the OSI and TCP/IP models, IPv4/IPv6
+            subnetting, VLAN segmentation, and routing protocols that govern how data moves across local and wide-area
+            networks.
+          </li>
+          <li>
+            <strong>Multiplayer &amp; Game Server Relevance:</strong> Networking proficiency directly informs multiplayer
+            game architecture—understanding latency, packet loss, client-server state synchronization, port forwarding,
+            and firewall traversal.
+          </li>
+          <li>
+            <strong>Diagnostics &amp; Security:</strong> Skilled in configuring switches/routers, troubleshooting
+            connectivity bottlenecks, and implementing foundational access-control and network hardening practices.
+          </li>
+        </ul>
+      </article>
+
+      <!-- 03. Project Devil Dog -->
+      <article class="card" id="project-devil-dog" data-category="devildog">
+        <span class="section-kicker">03 &bull; Flagship Original Title</span>
+        <h2>
+          <span>Project Devil Dog — USMC-Inspired Tactical FPS</span>
+          <button class="bookmark-btn" data-id="project-devil-dog">&#9734; Save</button>
+        </h2>
+        <p>
+          <strong>Project Devil Dog</strong> (previously referenced during early prototyping under working titles) is
+          Jonathan Kuczowicz's flagship original first-person shooter inspired by the <strong>United States Marine Corps
+          (USMC)</strong>. Built in Unity with a commitment to authentic military atmosphere and original craftsmanship,
+          the game features custom 3D assets modeled directly by Jonathan in <strong>Blender</strong>.
+        </p>
+        <div class="grid-2">
+          <div class="subcard">
+            <h3>Authentic USMC Inspiration</h3>
+            <p>
+              Draws from Marine Corps infantry culture, tactical unit discipline, grounded movement pacing, and realistic
+              combat environments rather than arcade floatiness.
+            </p>
+          </div>
+          <div class="subcard">
+            <h3>100% Custom Blender Assets</h3>
+            <p>
+              Weapons, tactical gear, barricades, architecture, and environmental props are modeled, UV-unwrapped, and
+              textured from scratch in <strong>Blender</strong> before export into Unity.
+            </p>
+          </div>
+        </div>
+        <ul class="clean-list">
+          <li>
+            <strong>End-to-End Solo Pipeline:</strong> Covers concept design, 3D mesh topology in Blender, material/shader
+            setup, C# gameplay programming in Unity, custom HUD design, and original audio/music work.
+          </li>
+          <li>
+            <strong>Tactical Gunplay &amp; Ballistics:</strong> Engineered around responsive weapon handling, crisp sight
+            alignment, and competitive sensitivity calibration.
+          </li>
+        </ul>
+      </article>
+
+      <!-- 04. Bullet Force & Blayze Games -->
+      <article class="card" id="bullet-force" data-category="bulletforce">
+        <span class="section-kicker">04 &bull; Community, Modding &amp; Game History</span>
+        <h2>
+          <span>Bullet Force &amp; Developer History</span>
+          <button class="bookmark-btn" data-id="bullet-force">&#9734; Save</button>
+        </h2>
+        <p>
+          <strong>Bullet Force</strong> is a landmark multiplayer first-person shooter originally created by solo indie
+          developer <strong>Lucas Wilde</strong> and published under <strong>Blayze Games</strong> (first launched in
+          2016 across mobile and WebGL browser platforms). Built on the Unity engine, <em>Bullet Force</em> became famous
+          for delivering console-style 20-player multiplayer, deep weapon customization, and fast-paced tactical gunplay
+          directly in web browsers and mobile devices.
+        </p>
+        <p>
+          Within the <em>Bullet Force</em> ecosystem, <strong>Sgtjohnmaster</strong> became recognized for pushing the
+          in-game <strong>Level Editor</strong> far beyond standard arena blocks:
+        </p>
+        <ul class="clean-list">
+          <li>
+            <strong>Custom Map <em>TheRuins</em>:</strong> Features an intricate hidden room housing a historical
+            timeline wall documenting <em>Bullet Force</em> updates from 2020 through 2026, accented in warm
+            <code>#D9A870</code> tones and engineered around strict per-object character limits.
+          </li>
+          <li>
+            <strong>HTML &amp; JSON Level Editor Prototype:</strong> Built a standalone dark-blue and silver web editor
+            allowing creators to import/export <em>Bullet Force</em> JSON scenes with 360-degree <code>WASD</code> +
+            <code>Q/E</code> free-cam controls and Blender-style XYZ transform gizmos.
+          </li>
+          <li>
+            <strong>3D FPS Aim Trainer:</strong> Developed a browser-based aim trainer modeled after a
+            <em>Bullet Force</em> shooting range with cross-game sensitivity presets (<em>Bullet Force</em>,
+            <em>Forward Assault</em>, <em>CS:GO</em>, <em>Call of Duty</em>, and <em>Fortnite</em>).
+          </li>
+        </ul>
+      </article>
+
+      <!-- 05. Unity Engine & Blender Pipeline -->
+      <article class="card" id="unity-blender" data-category="engines">
+        <span class="section-kicker">05 &bull; Engine &amp; 3D Production Stack</span>
+        <h2>
+          <span>What is Unity &amp; How It Powers Jonathan's Workflow</span>
+          <button class="bookmark-btn" data-id="unity-blender">&#9734; Save</button>
+        </h2>
+        <p>
+          <strong>Unity</strong> is one of the world's premier cross-platform real-time 3D development engines, powering
+          everything from solo indie shooters like <em>Bullet Force</em> and <em>Project Devil Dog</em> to major console,
+          PC, mobile, and WebGL titles. Combining a live visual scene editor, real-time physics, lighting pipelines
+          (URP/HDRP), and <strong>C# scripting</strong>, Unity enables rapid iteration from prototype to playable build.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>Tool / Layer</th>
+              <th>Role in Sgtjohnmaster's Stack</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Unity Engine (C#)</strong></td>
+              <td>Core runtime for player controllers, weapon ballistics, enemy AI, scene lighting, and cross-platform builds.</td>
+            </tr>
+            <tr>
+              <td><strong>Unity UI Toolkit (UXML)</strong></td>
+              <td>Modern interface pipeline where Jonathan converts clean HTML/CSS layouts into structured <code>UXML</code> HUD overlays.</td>
+            </tr>
+            <tr>
+              <td><strong>Blender 3D</strong></td>
+              <td>Open-source 3D creation suite used to sculpt, model, rig, and UV-map all original assets for <em>Project Devil Dog</em>.</td>
+            </tr>
+            <tr>
+              <td><strong>HTML5 / JS / JSON</strong></td>
+              <td>Custom browser tooling for 3D scene manipulation, JSON map serialization, and web-deployed prototypes.</td>
+            </tr>
+          </tbody>
+        </table>
+      </article>
+
+      <!-- 06. Interactive Backend-Style Devlog & Guestbook -->
+      <article class="card" id="api-log" data-category="bio">
+        <span class="section-kicker">06 &bull; Interactive Client-Server Module</span>
+        <h2>
+          <span>Live Devlog &amp; Community Guestbook</span>
+          <button class="bookmark-btn" data-id="api-log">&#9734; Save</button>
+        </h2>
+        <p>
+          Leave a message, bug report, or feedback note on <em>Project Devil Dog</em> or <em>Bullet Force</em> custom maps.
+          Entries are persisted via a modular storage API layer (configured for instant browser persistence on GitHub
+          Pages and ready for REST/Supabase endpoint binding).
+        </p>
+
+        <form id="guestbookForm" class="form-group">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem;">
+            <input type="text" id="authorInput" placeholder="Your Handle / Name" required maxlength="36" />
+            <input type="text" id="topicInput" placeholder="Topic (e.g., Project Devil Dog)" required maxlength="40" />
+          </div>
+          <textarea id="messageInput" rows="3" placeholder="Write feedback, map ideas, or a dev note..." required maxlength="240"></textarea>
+          <div style="display: flex; gap: 0.6rem; align-items: center;">
+            <button type="submit" class="btn btn-primary">Post to Devlog Feed</button>
+            <button type="button" id="exportJsonBtn" class="btn">Export JSON State</button>
+          </div>
+        </form>
+
+        <div class="feed-list" id="guestbookFeed" aria-live="polite"></div>
+      </article>
+
+    </div>
+
+    <!-- Sticky Right Sidebar -->
+    <aside class="sidebar">
+      <div class="infobox">
+        <div class="infobox-header">
+          <h3>Jonathan Kuczowicz</h3>
+          <span>aka Sgtjohnmaster</span>
+        </div>
+        <dl>
+          <dt>Location</dt>
+          <dd>Chicago, Illinois, USA</dd>
+
+          <dt>Credentials</dt>
+          <dd>Cisco Certified (Networking)</dd>
+
+          <dt>Flagship Game</dt>
+          <dd><em>Project Devil Dog</em> (USMC FPS)</dd>
+
+          <dt>3D &amp; Engine</dt>
+          <dd>Unity (C# / UXML), Blender 3D</dd>
+
+          <dt>Modding</dt>
+          <dd><em>Bullet Force</em> (<em>TheRuins</em>, JSON Editor)</dd>
+
+          <dt>Web Stack</dt>
+          <dd>HTML5, CSS3, JavaScript, JSON APIs</dd>
+
+          <dt>GitHub</dt>
+          <dd><a href="https://github.com/Sgtjohnmaster" target="_blank" rel="noopener">github.com/Sgtjohnmaster</a></dd>
+
+          <dt>LinkedIn</dt>
+          <dd><a href="https://www.linkedin.com/in/jonathan-k-7008b034a/" target="_blank" rel="noopener">Jonathan Kuczowicz</a></dd>
+        </dl>
+      </div>
+
+      <div class="backend-box">
+        <div class="status-line">
+          <span>API / Storage Engine</span>
+          <span class="status-online">&#9679; ONLINE (v2.6)</span>
+        </div>
+        <div style="font-size: 0.85rem; color: var(--muted); display: grid; gap: 0.4rem;">
+          <div>Active Filter: <strong id="activeFilterLabel" style="color: #f8fafc;">ALL</strong></div>
+          <div>Total Devlog Posts: <strong id="postCountLabel" style="color: var(--accent);">0</strong></div>
+          <div>Session Views: <strong id="viewCountLabel" style="color: var(--success);">1</strong></div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <footer>
+    &copy; 2026 Jonathan Kuczowicz (Sgtjohnmaster) &bull; Built for GitHub Pages &bull; Unity, Blender &amp; Cisco Networking Portfolio
+  </footer>
+
+  <script>
+    // Burger Menu State
+    const burgerBtn = document.getElementById("burgerBtn");
+    const burgerDrawer = document.getElementById("burgerDrawer");
+    const drawerBackdrop = document.getElementById("drawerBackdrop");
+    const closeDrawer = document.getElementById("closeDrawer");
+
+    function toggleDrawer(forceState) {
+      const isOpen = typeof forceState === "boolean" ? forceState : !burgerDrawer.classList.contains("open");
+      burgerDrawer.classList.toggle("open", isOpen);
+      drawerBackdrop.classList.toggle("open", isOpen);
+      burgerBtn.classList.toggle("active", isOpen);
+      burgerBtn.setAttribute("aria-expanded", String(isOpen));
+    }
+
+    burgerBtn.addEventListener("click", () => toggleDrawer());
+    closeDrawer.addEventListener("click", () => toggleDrawer(false));
+    drawerBackdrop.addEventListener("click", () => toggleDrawer(false));
+    document.querySelectorAll(".drawer-link").forEach(link => {
+      link.addEventListener("click", () => toggleDrawer(false));
+    });
+
+    // Category Filtering & Live Search
+    const filterButtons = document.querySelectorAll(".drawer-filter-btn");
+    const cards = document.querySelectorAll("#sectionsContainer .card");
+    const searchInput = document.getElementById("siteSearch");
+    const activeFilterLabel = document.getElementById("activeFilterLabel");
+    let currentCategory = "all";
+
+    function applyFilters() {
+      const query = searchInput.value.trim().toLowerCase();
+      cards.forEach(card => {
+        const matchesCat = currentCategory === "all" || card.dataset.category === currentCategory;
+        const matchesSearch = !query || card.textContent.toLowerCase().includes(query);
+        card.classList.toggle("hidden-by-filter", !(matchesCat && matchesSearch));
+      });
+    }
+
+    filterButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        filterButtons.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentCategory = btn.dataset.filter;
+        activeFilterLabel.textContent = currentCategory.toUpperCase();
+        applyFilters();
+        toggleDrawer(false);
+      });
+    });
+
+    searchInput.addEventListener("input", applyFilters);
+
+    // Client-Side Persistence Engine (Bookmarks, Telemetry & Guestbook API)
+    const STORAGE_KEYS = {
+      bookmarks: "sjm_bookmarks_v1",
+      posts: "sjm_devlog_posts_v1",
+      views: "sjm_views_v1"
+    };
+
+    const defaultPosts = [
+      {
+        author: "Sgtjohnmaster",
+        topic: "Project Devil Dog",
+        message: "Importing new USMC rifle and barricade meshes modeled in Blender into Unity URP.",
+        timestamp: "2026-12-06"
+      },
+      {
+        author: "Sgtjohnmaster",
+        topic: "Bullet Force Tooling",
+        message: "Updated JSON scene export compatibility and camera transform controls.",
+        timestamp: "2026-11-28"
+      }
+    ];
+
+    // View Counter
+    const views = Number(localStorage.getItem(STORAGE_KEYS.views) || 0) + 1;
+    localStorage.setItem(STORAGE_KEYS.views, String(views));
+    document.getElementById("viewCountLabel").textContent = views;
+
+    // Bookmarks
+    let savedIds = JSON.parse(localStorage.getItem(STORAGE_KEYS.bookmarks) || "[]");
+    const savedCountEl = document.getElementById("savedCount");
+
+    function renderBookmarks() {
+      savedCountEl.textContent = savedIds.length;
+      document.querySelectorAll(".bookmark-btn").forEach(btn => {
+        const isSaved = savedIds.includes(btn.dataset.id);
+        btn.classList.toggle("saved", isSaved);
+        btn.innerHTML = isSaved ? "&#9733; Saved" : "&#9734; Save";
+      });
+    }
+
+    document.querySelectorAll(".bookmark-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.id;
+        savedIds = savedIds.includes(id) ? savedIds.filter(x => x !== id) : [...savedIds, id];
+        localStorage.setItem(STORAGE_KEYS.bookmarks, JSON.stringify(savedIds));
+        renderBookmarks();
+      });
+    });
+    renderBookmarks();
+
+    // Guestbook / Devlog Feed
+    let posts = JSON.parse(localStorage.getItem(STORAGE_KEYS.posts) || "null") || defaultPosts;
+    const feedEl = document.getElementById("guestbookFeed");
+    const postCountLabel = document.getElementById("postCountLabel");
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function renderPosts() {
+      postCountLabel.textContent = posts.length;
+      feedEl.innerHTML = posts.map(p => `
+        <div class="feed-item">
+          <div class="feed-meta">
+            <span>${escapeHtml(p.author)} &bull; ${escapeHtml(p.topic)}</span>
+            <span>${escapeHtml(p.timestamp)}</span>
+          </div>
+          <div>${escapeHtml(p.message)}</div>
+        </div>
+      `).join("");
+    }
+    renderPosts();
+
+    document.getElementById("guestbookForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const author = document.getElementById("authorInput").value.trim();
+      const topic = document.getElementById("topicInput").value.trim();
+      const message = document.getElementById("messageInput").value.trim();
+      if (!author || !topic || !message) return;
+
+      posts.unshift({
+        author,
+        topic,
+        message,
+        timestamp: new Date().toISOString().slice(0, 10)
+      });
+      localStorage.setItem(STORAGE_KEYS.posts, JSON.stringify(posts));
+      renderPosts();
+      e.target.reset();
+    });
+
+    document.getElementById("exportJsonBtn").addEventListener("click", () => {
+      const payload = JSON.stringify({ creator: "Jonathan Kuczowicz", posts, bookmarks: savedIds }, null, 2);
+      const blob = new Blob([payload], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "sgtjohnmaster-devlog.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+  </script>
+</body>
+</html>
